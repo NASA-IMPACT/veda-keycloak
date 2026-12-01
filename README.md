@@ -29,11 +29,11 @@ The version of the keycloak-config-cli Docker image (`adorsys/keycloak-config-cl
 
 Image tags have the format `<config-cli version>-<Keycloak version>`, e.g. `6.4.1-26.1.0` is keycloak-config-cli `6.4.1` built for Keycloak `26.1.0`. Pick from the [available tags](https://hub.docker.com/r/adorsys/keycloak-config-cli/tags).
 
-- **Pin an exact version. Do not use `latest` or `latest-*` tags.** A floating tag lets keycloak-config-cli change behavior between deployments without anyone noticing. Prod did this and a config-cli update changed how config values were applied, causing an outage.
-- **Keep environments in sync.** Prod should run the same version as dev, or an older one. Test a new version in dev before bumping prod.
+- **We recommend pinning an exact version as opposed to using `latest` or `latest-*` tags.** A floating tag lets keycloak-config-cli change behavior between deployments which is easy to go unnoticed ( In the past, we set `Prod` to use `latest` and a config-cli update changed how config values were applied, which caused an outage).
+- **Please ensure that environments are in sync.** Prod should run the same version as dev, or an older one, and we recommend testing a new version in dev before bumping prod.
 - **Match the Keycloak version.** The second half of the tag should be the newest one available that is not newer than the deployed Keycloak version (`keycloak_version` in [`cdk/lib/settings.py`](cdk/lib/settings.py)). When upgrading Keycloak, revisit this value too.
 
-To update the value for an environment:
+To update the value for an environment, you can set it in the GitHub console or use the cli:
 
 ```bash
 gh variable set KEYCLOAK_CONFIG_CLI_VERSION --env dev --body 6.4.1-26.1.0
@@ -44,7 +44,6 @@ gh variable set KEYCLOAK_CONFIG_CLI_VERSION --env dev --body 6.4.1-26.1.0
 
 #### Environment Variable Defaults
 
-Config files can reference environment variables with a fallback, e.g. `$(env:GH_ADMIN_TEAM:-veda-auth)`. The fallback is inserted literally, so **do not quote it**: `:-"veda-auth"` resolves to a value that includes the quote characters. The fallback also applies only when the variable is unset, not when it is set to an empty string.
 
 #### Creating Clients
 
