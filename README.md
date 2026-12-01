@@ -23,6 +23,25 @@ Configuration is stored within `keycloak-config-cli/config` in YAML files for ea
 > [!IMPORTANT]
 > At each deployment, the keycloak-config-cli will likely overwrite changes made outside of the configuration stored within this repository for a given realm.
 
+#### Keycloak Config CLI Version
+
+The version of the keycloak-config-cli Docker image (`adorsys/keycloak-config-cli`) used at deployment is set by the `KEYCLOAK_CONFIG_CLI_VERSION` variable in each Github Environment (`dev`, `prod`, etc.). It is passed to the build in [`keycloak-config-cli/Dockerfile`](keycloak-config-cli/Dockerfile) as the image tag.
+
+Image tags have the format `<config-cli version>-<Keycloak version>`, e.g. `6.4.1-26.1.0` is keycloak-config-cli `6.4.1` built for Keycloak `26.1.0`. Pick from the [available tags](https://hub.docker.com/r/adorsys/keycloak-config-cli/tags).
+
+- **We recommend pinning an exact version as opposed to using `latest` or `latest-*` tags.** A floating tag lets keycloak-config-cli change behavior between deployments which is easy to go unnoticed ( In the past, we set `Prod` to use `latest` and a config-cli update changed how config values were applied, which caused an outage).
+- **Please ensure that environments are in sync.** Prod should run the same version as dev, or an older one, and we recommend testing a new version in dev before bumping prod.
+- **Match the Keycloak version.** The second half of the tag should be the newest one available that is not newer than the deployed Keycloak version (`keycloak_version` in [`cdk/lib/settings.py`](cdk/lib/settings.py)). When upgrading Keycloak, revisit this value too.
+
+To update the value for an environment, you can set it in the GitHub console or use the cli:
+
+```bash
+gh variable set KEYCLOAK_CONFIG_CLI_VERSION --env dev --body 6.4.1-26.1.0
+```
+
+> [!NOTE]
+> Deploys may log `InvalidDefaultArgInFrom: Default value for ARG adorsys/keycloak-config-cli:${KEYCLOAK_CONFIG_CLI_VERSION} results in empty or invalid base image name`. This is a Docker lint warning, since the `ARG` has no default in the Dockerfile. It is benign as long as the variable is set.
+
 #### Creating Clients
 
 Creating a client application within Keycloak is done by editing the config YAML for the realm.
