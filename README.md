@@ -42,7 +42,6 @@ gh variable set KEYCLOAK_CONFIG_CLI_VERSION --env dev --body 6.4.1-26.1.0
 > [!NOTE]
 > Deploys may log `InvalidDefaultArgInFrom: Default value for ARG adorsys/keycloak-config-cli:${KEYCLOAK_CONFIG_CLI_VERSION} results in empty or invalid base image name`. This is a Docker lint warning, since the `ARG` has no default in the Dockerfile. It is benign as long as the variable is set.
 
-#### Environment Variable Defaults
 
 
 #### Creating Clients
