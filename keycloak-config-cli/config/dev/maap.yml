@@ -188,6 +188,13 @@ roles:
             - view-profile
           broker:
             - read-token
+    # Console access, separate from Hub access: the MAAP Console accepts this
+    # role (or a console operator: Admin on jupyterhub-maap) and no longer the
+    # CPU:* hub roles (MAAP-Project/maap-internal-tickets#143). The
+    # "MAAP Console" group grants only this; the JupyterHub groups grant it
+    # alongside their hub roles, so hub users keep the console.
+    - name: console-user
+      description: Access to the MAAP Console. Does not grant JupyterHub access.
     # Example placeholder for org roles (see NASA-IMPACT/veda-jupyterhub#111).
     # Org roles express organizational identity.
     - name: org:jpl
@@ -262,12 +269,22 @@ groups:
   # admin adds them to a group.
   - name: No Access
 
+  # Console without the Hub: only the console-user realm role, no
+  # jupyterhub-maap client roles (MAAP-Project/maap-internal-tickets#143).
+  - name: MAAP Console
+    realmRoles:
+      - console-user
+
   - name: JupyterHub MAAP Admin
+    realmRoles:
+      - console-user
     clientRoles:
       jupyterhub-maap:
         - Admin
 
   - name: JupyterHub MAAP User
+    realmRoles:
+      - console-user
     clientRoles:
       jupyterhub-maap:
         - CPU:XS
@@ -280,6 +297,8 @@ groups:
         - power-user
 
   - name: JupyterHub MAAP Basic User
+    realmRoles:
+      - console-user
     clientRoles:
       jupyterhub-maap:
         - CPU:XS
@@ -288,6 +307,8 @@ groups:
         - basic-user
 
   - name: JupyterHub MAAP GPU User
+    realmRoles:
+      - console-user
     clientRoles:
       jupyterhub-maap:
         - GPU:T4
