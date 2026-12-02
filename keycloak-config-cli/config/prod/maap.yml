@@ -176,7 +176,7 @@ clients:
     frontchannelLogout: true
     attributes:
       pkce.code.challenge.method: S256
-      post.logout.redirect.uris: https://dps-stac-browser.maap-project.org/##https://dps-stac-browser.maap-project.org/auth/logout
+      post.logout.redirect.uris: https://dps-stac-browser.maap-project.org/auth/logout
       frontchannel.logout.session.required: "true"
     redirectUris:
       - https://dps-stac.maap-project.org/docs/oauth2-redirect
