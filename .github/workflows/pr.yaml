@@ -56,7 +56,7 @@ jobs:
         run: npm ci
 
       - name: Synthesize CDK
-        run: npm run synth
+        run: uv run npm run synth
         env:
           AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
           AWS_REGION: ${{ vars.AWS_REGION }}
