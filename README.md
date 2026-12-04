@@ -495,9 +495,9 @@ The relay itself is based on [`loopingz/smtp-relay`](https://github.com/loopingz
 
 ## Useful commands
 
-- `npm run build` compile typescript to js
-- `npm run watch` watch for changes and compile
-- `npm run test` perform the jest unit tests
-- `npx cdk deploy` deploy this stack to your default AWS account/region
-- `npx cdk diff` compare deployed stack with current state
-- `npx cdk synth` emits the synthesized CloudFormation template
+- `npm ci` installs the repo’s pinned CDK version from [package-lock.json](package-lock.json)
+- `npm run deploy` deploys this stack to your default AWS account/region
+- `npm run diff` compares the deployed stack with current state
+- `npm run synth` emits the synthesized CloudFormation template
+
+The Node dependency is intentionally minimal: [package.json](package.json) pins the exact AWS CDK CLI version, and the npm scripts simply invoke that local, lockfile-pinned CLI so the deploy environment is reproducible.
