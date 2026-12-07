@@ -1,0 +1,13 @@
+{
+  "name": "veda-keycloak",
+  "private": true,
+  "scripts": {
+    "cdk": "cdk",
+    "deploy": "cdk deploy --require-approval never --outputs-file outputs.json",
+    "diff": "cdk diff",
+    "synth": "cdk synth"
+  },
+  "dependencies": {
+    "aws-cdk": "2.1149.0"
+  }
+}

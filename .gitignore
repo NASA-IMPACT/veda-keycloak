@@ -1,5 +1,7 @@
 *.pyc
 .venv
+.ruff_cache
+node_modules/
 
 # CDK asset staging directory
 .cdk.staging
