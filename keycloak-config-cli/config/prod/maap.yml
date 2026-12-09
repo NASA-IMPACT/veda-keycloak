@@ -193,8 +193,17 @@ clients:
       - profile
       - email
       - roles
+    # Write scopes are optional and gated by the writer role (clientScopeMappings
+    # below): only users holding writer receive them when they ask for them
+    optionalClientScopes:
+      - stac:collection:create
+      - stac:collection:update
+      - stac:collection:delete
+      - stac:catalog:create
+      - stac:catalog:update
+      - stac:catalog:delete
 
- # MAAP DPS STAC API resource server which exists so the "reader" client role
+  # MAAP DPS STAC API resource server which exists so the "reader" client role
   # can gate who receives the maap-dps-stac audience. The roles scope
   # (audience-resolve) adds this audience to a token only when the
   # user holds a role on this client, so the stac-auth-proxy audience check
@@ -209,10 +218,35 @@ clients:
     protocol: openid-connect
     fullScopeAllowed: false
 
+  # MAAP DPS STAC writer - service account for pipelines/admin tools that write
+  # to the DPS STAC API (client-credentials grant, no browser flows). It is the
+  # only client with the stac:* write scopes. Its service account also holds
+  # "reader" (see users below) so its tokens carry the maap-dps-stac audience.
+  - clientId: maap-dps-stac-writer
+    name: MAAP DPS STAC Writer
+    secret: $(env:MAAP_DPS_STAC_WRITER_CLIENT_SECRET)
+    publicClient: false
+    standardFlowEnabled: false
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    protocol: openid-connect
+    # false so the token only carries roles/scopes explicitly granted here
+    fullScopeAllowed: false
+    defaultClientScopes:
+      - roles
+      - stac:collection:create
+      - stac:collection:update
+      - stac:collection:delete
+      - stac:catalog:create
+      - stac:catalog:update
+      - stac:catalog:delete
+
 clientScopes:
   # These write scopes are enforced by the DPS STAC API (stac-auth-proxy).
-  # Intentionally, they are not attached to maap-stac-browser (read-only)
-  # but we can attach to a service-account client when a writer is needed.
+  # They are gated by the writer role (see clientScopeMappings): they are optional
+  # on maap-stac-browser so admins can request them in Swagger UI, and default on
+  # maap-dps-stac-writer for pipelines.
   - name: stac:collection:create
     description: Create STAC collections
     protocol: openid-connect
@@ -231,6 +265,33 @@ clientScopes:
   - name: stac:catalog:delete
     description: Delete STAC catalogs
     protocol: openid-connect
+
+# The writer client has fullScopeAllowed=false, so a role only reaches its token if
+# it is mapped here. Without this the maap-dps-stac audience is not added and the
+# API rejects the token with "Invalid token audience"
+clientScopeMappings:
+  maap-dps-stac:
+    - client: maap-dps-stac-writer
+      roles:
+        - reader
+    - clientScope: stac:collection:create
+      roles:
+        - writer
+    - clientScope: stac:collection:update
+      roles:
+        - writer
+    - clientScope: stac:collection:delete
+      roles:
+        - writer
+    - clientScope: stac:catalog:create
+      roles:
+        - writer
+    - clientScope: stac:catalog:update
+      roles:
+        - writer
+    - clientScope: stac:catalog:delete
+      roles:
+        - writer
 
 roles:
   realm:
@@ -257,6 +318,8 @@ roles:
     maap-dps-stac:
       - name: reader
         description: Read access to the MAAP DPS STAC API and browser
+      - name: writer
+        description: Write access to the MAAP DPS STAC API (gates the stac:* write scopes)
     jupyterhub-maap: &jupyterhub-roles
       - name: Admin
         description: Can use the JupyterHub Admin Panel
@@ -319,6 +382,12 @@ groups:
     clientRoles:
       maap-dps-stac:
         - reader
+
+  - name: MAAP STAC Writer
+    clientRoles:
+      maap-dps-stac:
+        - reader
+        - writer
 
   - name: Realm Admin #Needed for users that can't be added to NASA-IMPACT Github org
     clientRoles:
@@ -673,3 +742,14 @@ users:
         - query-users
         - view-users
         - manage-users
+
+  # Service account for maap-dps-stac-writer: reader gives the token the
+  # maap-dps-stac audience, which the API requires before it checks scopes.
+  - username: service-account-maap-dps-stac-writer
+    emailVerified: true
+    enabled: true
+    serviceAccountClientId: maap-dps-stac-writer
+    clientRoles:
+      maap-dps-stac:
+        - reader
+        - writer
