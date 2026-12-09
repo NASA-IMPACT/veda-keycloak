@@ -99,6 +99,34 @@ clients:
           access.token.claim: "true"
           id.token.claim: "false"
 
+  # MAAP GitLab (repo.uat.maap-project.org) — replaces the legacy CAS OIDC
+  # provider (auth.uat.maap-project.org/cas/oidc, client `mgitlab`). GitLab
+  # only authenticates users with this client; it never sends these tokens to
+  # the MAAP API, so there is no maap-api-audience mapper and no full scope.
+  # GitLab keys existing accounts on (provider name, uid claim), so the uid
+  # claim chosen in gitlab.rb (`uid_field`) must keep emitting the value the
+  # CAS-era identities were stored under.
+  - clientId: maap-gitlab
+    name: MAAP GitLab
+    description: GitLab (repo.uat.maap-project.org) OIDC client — replaces the legacy CAS OIDC integration
+    secret: $(env:MAAP_GITLAB_CLIENT_SECRET)
+    publicClient: false
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    attributes:
+      pkce.code.challenge.method: S256
+      post.logout.redirect.uris: https://repo.uat.maap-project.org/*
+    redirectUris:
+      - https://repo.uat.maap-project.org/users/auth/openid_connect/callback
+    protocol: openid-connect
+    fullScopeAllowed: false
+    defaultClientScopes:
+      - basic
+      - profile
+      - email
+
   # MAAP Console (console.uat.maap-project.org) — public SPA client (PKCE);
   # previously hand-managed in the admin console, codified to prevent drift.
   - clientId: maap-console
