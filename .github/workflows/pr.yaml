@@ -49,11 +49,14 @@ jobs:
 
       - uses: astral-sh/setup-uv@ae62891fec2bb8e7d6c99fc78c9fec3a63790f8d # v10.0.0
 
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: uv sync --locked
 
+      - name: Install Node dependencies
+        run: npm ci
+
       - name: Synthesize CDK
-        run: uv run npx cdk synth
+        run: uv run npm run synth
         env:
           AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
           AWS_REGION: ${{ vars.AWS_REGION }}
