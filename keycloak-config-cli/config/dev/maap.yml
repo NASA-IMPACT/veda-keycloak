@@ -99,6 +99,34 @@ clients:
           access.token.claim: "true"
           id.token.claim: "false"
 
+  # MAAP GitLab (repo.uat.maap-project.org) — replaces the legacy CAS OIDC
+  # provider (auth.uat.maap-project.org/cas/oidc, client `mgitlab`). GitLab
+  # only authenticates users with this client; it never sends these tokens to
+  # the MAAP API, so there is no maap-api-audience mapper and no full scope.
+  # GitLab keys existing accounts on (provider name, uid claim), so the uid
+  # claim chosen in gitlab.rb (`uid_field`) must keep emitting the value the
+  # CAS-era identities were stored under.
+  - clientId: maap-gitlab
+    name: MAAP GitLab
+    description: GitLab (repo.uat.maap-project.org) OIDC client — replaces the legacy CAS OIDC integration
+    secret: $(env:MAAP_GITLAB_CLIENT_SECRET)
+    publicClient: false
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    attributes:
+      pkce.code.challenge.method: S256
+      post.logout.redirect.uris: https://repo.uat.maap-project.org/*
+    redirectUris:
+      - https://repo.uat.maap-project.org/users/auth/openid_connect/callback
+    protocol: openid-connect
+    fullScopeAllowed: false
+    defaultClientScopes:
+      - basic
+      - profile
+      - email
+
   # MAAP Console (console.uat.maap-project.org) — public SPA client (PKCE);
   # previously hand-managed in the admin console, codified to prevent drift.
   - clientId: maap-console
@@ -167,6 +195,137 @@ clients:
     defaultClientScopes:
       - roles
 
+  # MAAP DPS STAC Browser - public SPA client
+  - clientId: maap-stac-browser
+    name: MAAP DPS STAC Browser
+    rootUrl: https://dps-stac-browser.dit.maap-project.org
+    publicClient: true
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    frontchannelLogout: true
+    attributes:
+      pkce.code.challenge.method: S256
+      post.logout.redirect.uris: https://dps-stac-browser.dit.maap-project.org/auth/logout
+      frontchannel.logout.session.required: "true"
+    redirectUris:
+      - https://dps-stac-browser.dit.maap-project.org/auth
+      # Swagger UI on the DPS STAC API (/api.html) logs in with this same
+      # client (MAAP_AUTH_SWAGGER_CLIENT_ID=maap-stac-browser).
+      - https://dps-stac.dit.maap-project.org/docs/oauth2-redirect
+    webOrigins:
+      - https://dps-stac-browser.dit.maap-project.org
+      - https://dps-stac.dit.maap-project.org
+    protocol: openid-connect
+    fullScopeAllowed: true
+    defaultClientScopes:
+      - web-origins
+      - acr
+      - basic
+      - profile
+      - email
+      - roles
+    # Write scopes are optional and gated by the writer role (clientScopeMappings
+    # below): only users holding writer receive them when they ask for them
+    optionalClientScopes:
+      - stac:collection:create
+      - stac:collection:update
+      - stac:collection:delete
+      - stac:catalog:create
+      - stac:catalog:update
+      - stac:catalog:delete
+
+  # MAAP DPS STAC API resource server which exists so the "reader" client role
+  # can gate who receives the maap-dps-stac audience. The roles scope
+  # (audience-resolve) adds this audience to a token only when the
+  # user holds a role on this client, so the stac-auth-proxy audience check
+  # (USER_STAC_OIDC_ALLOWED_AUDIENCES=maap-dps-stac) rejects role-less users.
+  - clientId: maap-dps-stac
+    name: MAAP DPS STAC API
+    publicClient: false
+    standardFlowEnabled: false
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    protocol: openid-connect
+    fullScopeAllowed: false
+
+  # MAAP DPS STAC writer - service account for pipelines/admin tools that write
+  # to the DPS STAC API (client-credentials grant, no browser flows). It is the
+  # only client with the stac:* write scopes. Its service account also holds
+  # "reader" (see users below) so its tokens carry the maap-dps-stac audience
+  - clientId: maap-dps-stac-writer
+    name: MAAP DPS STAC Writer
+    secret: $(env:MAAP_DPS_STAC_WRITER_CLIENT_SECRET)
+    publicClient: false
+    standardFlowEnabled: false
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+    protocol: openid-connect
+    # false so the token only carries roles/scopes explicitly granted here
+    fullScopeAllowed: false
+    defaultClientScopes:
+      - roles
+      - stac:collection:create
+      - stac:collection:update
+      - stac:collection:delete
+      - stac:catalog:create
+      - stac:catalog:update
+      - stac:catalog:delete
+
+clientScopes:
+  # These write scopes are enforced by the DPS STAC API (stac-auth-proxy).
+  # They are gated by the writer role (see clientScopeMappings): they are optional
+  # on maap-stac-browser so admins can request them in Swagger UI, and default on
+  # maap-dps-stac-writer for pipelines
+  - name: stac:collection:create
+    description: Create STAC collections
+    protocol: openid-connect
+  - name: stac:collection:update
+    description: Update STAC collections
+    protocol: openid-connect
+  - name: stac:collection:delete
+    description: Delete STAC collections
+    protocol: openid-connect
+  - name: stac:catalog:create
+    description: Create STAC catalogs
+    protocol: openid-connect
+  - name: stac:catalog:update
+    description: Update STAC catalogs
+    protocol: openid-connect
+  - name: stac:catalog:delete
+    description: Delete STAC catalogs
+    protocol: openid-connect
+
+# The writer client has fullScopeAllowed=false, so a role only reaches its token if
+# it is mapped here. Without this the maap-dps-stac audience is not added and the
+# API rejects the token with "Invalid token audience"
+clientScopeMappings:
+  maap-dps-stac:
+    - client: maap-dps-stac-writer
+      roles:
+        - reader
+    - clientScope: stac:collection:create
+      roles:
+        - writer
+    - clientScope: stac:collection:update
+      roles:
+        - writer
+    - clientScope: stac:collection:delete
+      roles:
+        - writer
+    - clientScope: stac:catalog:create
+      roles:
+        - writer
+    - clientScope: stac:catalog:update
+      roles:
+        - writer
+    - clientScope: stac:catalog:delete
+      roles:
+        - writer
+
 roles:
   realm:
     # The MAAP API bootstraps each member's EDL (URS) token via Keycloak's
@@ -188,11 +347,23 @@ roles:
             - view-profile
           broker:
             - read-token
+    # Console access, separate from Hub access: the MAAP Console accepts this
+    # role (or a console operator: Admin on jupyterhub-maap) and no longer the
+    # CPU:* hub roles (MAAP-Project/maap-internal-tickets#143). The
+    # "MAAP Console" group grants only this; the JupyterHub groups grant it
+    # alongside their hub roles, so hub users keep the console.
+    - name: console-user
+      description: Access to the MAAP Console. Does not grant JupyterHub access.
     # Example placeholder for org roles (see NASA-IMPACT/veda-jupyterhub#111).
     # Org roles express organizational identity.
     - name: org:jpl
       description: "Members of JPL team"
   client:
+    maap-dps-stac:
+      - name: reader
+        description: Read access to the MAAP DPS STAC API and browser
+      - name: writer
+        description: Write access to the MAAP DPS STAC API (gates the stac:* write scopes)
     jupyterhub-maap: &jupyterhub-roles
       - name: Admin
         description: Can use the JupyterHub Admin Panel
@@ -226,6 +397,13 @@ roles:
       # the role tiered design is validated on staging.
       - name: basic-user
         description: Access to standard compute profiles
+        # Also grants read access to the DPS STAC API and browser: the
+        # maap-dps-stac audience is only issued to holders of this role.
+        # power-user and gpu-user compose basic-user, so they inherit it.
+        composites:
+          client:
+            maap-dps-stac:
+              - reader
       - name: power-user
         description: Access to large memory / high CPU profiles
         composites:
@@ -262,12 +440,22 @@ groups:
   # admin adds them to a group.
   - name: No Access
 
+  # Console without the Hub: only the console-user realm role, no
+  # jupyterhub-maap client roles (MAAP-Project/maap-internal-tickets#143).
+  - name: MAAP Console
+    realmRoles:
+      - console-user
+
   - name: JupyterHub MAAP Admin
+    realmRoles:
+      - console-user
     clientRoles:
       jupyterhub-maap:
         - Admin
 
   - name: JupyterHub MAAP User
+    realmRoles:
+      - console-user
     clientRoles:
       jupyterhub-maap:
         - CPU:XS
@@ -280,6 +468,8 @@ groups:
         - power-user
 
   - name: JupyterHub MAAP Basic User
+    realmRoles:
+      - console-user
     clientRoles:
       jupyterhub-maap:
         - CPU:XS
@@ -288,10 +478,23 @@ groups:
         - basic-user
 
   - name: JupyterHub MAAP GPU User
+    realmRoles:
+      - console-user
     clientRoles:
       jupyterhub-maap:
         - GPU:T4
         - gpu-user
+
+  - name: MAAP STAC Reader
+    clientRoles:
+      maap-dps-stac:
+        - reader
+
+  - name: MAAP STAC Writer
+    clientRoles:
+      maap-dps-stac:
+        - reader
+        - writer
 
   - name: Realm Admin #Needed for users that can't be added to NASA-IMPACT Github org
     clientRoles:
@@ -481,7 +684,7 @@ components:
                 },
                 {
                   "name": "funding",
-                  "displayName": "Funding Source",
+                  "displayName": "NASA Funding Source",
                   "validations": {},
                   "annotations": {},
                   "required": {
@@ -650,3 +853,14 @@ users:
         - query-users
         - view-users
         - manage-users
+
+  # Service account for maap-dps-stac-writer: reader gives the token the
+  # maap-dps-stac audience, which the API requires before it checks scopes
+  - username: service-account-maap-dps-stac-writer
+    emailVerified: true
+    enabled: true
+    serviceAccountClientId: maap-dps-stac-writer
+    clientRoles:
+      maap-dps-stac:
+        - reader
+        - writer
