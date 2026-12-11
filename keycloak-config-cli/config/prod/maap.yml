@@ -99,6 +99,34 @@ clients:
           access.token.claim: "true"
           id.token.claim: "false"
 
+  # MAAP GitLab (repo.maap-project.org) — replaces the legacy CAS OIDC
+  # provider (auth.maap-project.org/cas/oidc, client `mgitlab`). GitLab
+  # only authenticates users with this client; it never sends these tokens to
+  # the MAAP API, so there is no maap-api-audience mapper and no full scope.
+  # GitLab keys existing accounts on (provider name, uid claim), so the uid
+  # claim chosen in gitlab.rb (`uid_field`) must keep emitting the value the
+  # CAS-era identities were stored under.
+  - clientId: maap-gitlab
+    name: MAAP GitLab
+    description: GitLab (repo.maap-project.org) OIDC client — replaces the legacy CAS OIDC integration
+    secret: $(env:MAAP_GITLAB_CLIENT_SECRET)
+    publicClient: false
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    attributes:
+      pkce.code.challenge.method: S256
+      post.logout.redirect.uris: https://repo.maap-project.org/*
+    redirectUris:
+      - https://repo.maap-project.org/users/auth/openid_connect/callback
+    protocol: openid-connect
+    fullScopeAllowed: false
+    defaultClientScopes:
+      - basic
+      - profile
+      - email
+
   # MAAP Console (console.maap-project.org) — public SPA client (PKCE);
   # previously hand-managed in the admin console, codified to prevent drift.
   - clientId: maap-console
@@ -314,6 +342,13 @@ roles:
             - view-profile
           broker:
             - read-token
+    # Console access, separate from Hub access: the MAAP Console accepts this
+    # role (or a console operator: Admin on jupyterhub-maap) and no longer the
+    # CPU:* hub roles (MAAP-Project/maap-internal-tickets#143). The
+    # "MAAP Console" group grants only this; the JupyterHub groups grant it
+    # alongside their hub roles, so hub users keep the console.
+    - name: console-user
+      description: Access to the MAAP Console. Does not grant JupyterHub access.
   client:
     maap-dps-stac:
       - name: reader
@@ -341,7 +376,15 @@ roles:
         description: Access to T4 GPU instances (1 T4 GPU)
 
 groups:
+  # Console without the Hub: only the console-user realm role, no
+  # jupyterhub-maap client roles (MAAP-Project/maap-internal-tickets#143).
+  - name: MAAP Console
+    realmRoles:
+      - console-user
+
   - name: JupyterHub MAAP Admin
+    realmRoles:
+      - console-user
     clientRoles:
       jupyterhub-maap:
         - Admin
@@ -349,6 +392,8 @@ groups:
         - reader
 
   - name: JupyterHub MAAP User
+    realmRoles:
+      - console-user
     clientRoles:
       jupyterhub-maap:
         - CPU:XS
@@ -363,6 +408,8 @@ groups:
         - reader
 
   - name: JupyterHub MAAP Basic User
+    realmRoles:
+      - console-user
     clientRoles:
       jupyterhub-maap:
         - CPU:XS
@@ -372,6 +419,8 @@ groups:
         - reader
 
   - name: JupyterHub MAAP GPU User
+    realmRoles:
+      - console-user
     clientRoles:
       jupyterhub-maap:
         - GPU:T4
