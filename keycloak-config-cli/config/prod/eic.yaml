@@ -227,12 +227,14 @@ clients:
     authorizationSettings:
       allowRemoteResourceManagement: true
       policyEnforcementMode: ENFORCING
+      # veda-backend requests these resources by *name* (e.g. permission=stac:collection:<tenant>:*#create);
+      # the trailing '*' is a literal part of the name. Do not add `uris:` with these values: since
+      # Keycloak 26.7 a URI may only use '*' as a trailing '/*' or '/*.ext', and creating or updating a
+      # resource with one fails with HTTP 400 (which fails the config step of the deploy).
       resources:
         - name: stac:collection:public:*
           type: "stac-collection"
           ownerManagedAccess: false
-          uris:
-            - "stac:collection:public:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -241,8 +243,6 @@ clients:
         - name: stac:item:public:*
           type: "stac-item"
           ownerManagedAccess: false
-          uris:
-            - "stac:item:public:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -251,8 +251,6 @@ clients:
         - name: stac:collection:ghgc:*
           type: "stac-collection"
           ownerManagedAccess: false
-          uris:
-            - "stac:collection:ghgc:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -261,8 +259,6 @@ clients:
         - name: stac:item:ghgc:*
           type: "stac-item"
           ownerManagedAccess: false
-          uris:
-            - "stac:item:ghgc:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -271,8 +267,6 @@ clients:
         - name: stac:collection:veda:*
           type: "stac-collection"
           ownerManagedAccess: false
-          uris:
-            - "stac:collection:veda:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -281,8 +275,6 @@ clients:
         - name: stac:item:veda:*
           type: "stac-item"
           ownerManagedAccess: false
-          uris:
-            - "stac:item:veda:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -291,8 +283,6 @@ clients:
         - name: stac:collection:water-insight:*
           type: "stac-collection"
           ownerManagedAccess: false
-          uris:
-            - "stac:collection:water-insight:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -301,8 +291,6 @@ clients:
         - name: stac:item:water-insight:*
           type: "stac-item"
           ownerManagedAccess: false
-          uris:
-            - "stac:item:water-insight:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -311,8 +299,6 @@ clients:
         - name: stac:collection:air-quality:*
           type: "stac-collection"
           ownerManagedAccess: false
-          uris:
-            - "stac:collection:air-quality:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -321,8 +307,6 @@ clients:
         - name: stac:item:air-quality:*
           type: "stac-item"
           ownerManagedAccess: false
-          uris:
-            - "stac:item:air-quality:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -331,8 +315,6 @@ clients:
         - name: stac:collection:eie:*
           type: "stac-collection"
           ownerManagedAccess: false
-          uris:
-            - "stac:collection:eie:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -341,8 +323,6 @@ clients:
         - name: stac:item:eie:*
           type: "stac-item"
           ownerManagedAccess: false
-          uris:
-            - "stac:item:eie:*"
           scopes:
             - name: "create"
             - name: "update"

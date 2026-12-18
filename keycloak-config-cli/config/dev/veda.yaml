@@ -342,12 +342,14 @@ clients:
     authorizationSettings:
       allowRemoteResourceManagement: true
       policyEnforcementMode: ENFORCING
+      # veda-backend requests these resources by *name* (e.g. permission=stac:collection:<tenant>:*#create);
+      # the trailing '*' is a literal part of the name. Do not add `uris:` with these values: since
+      # Keycloak 26.7 a URI may only use '*' as a trailing '/*' or '/*.ext', and creating or updating a
+      # resource with one fails with HTTP 400 (which fails the config step of the deploy).
       resources:
         - name: stac:collection:public:*
           type: "stac-collection"
           ownerManagedAccess: false
-          uris:
-            - "stac:collection:public:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -356,8 +358,6 @@ clients:
         - name: stac:item:public:*
           type: "stac-item"
           ownerManagedAccess: false
-          uris:
-            - "stac:item:public:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -366,8 +366,6 @@ clients:
         - name: stac:collection:faketenant1:*
           type: "stac-collection"
           ownerManagedAccess: false
-          uris:
-            - "stac:collection:faketenant1:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -376,8 +374,6 @@ clients:
         - name: stac:item:faketenant1:*
           type: "stac-item"
           ownerManagedAccess: false
-          uris:
-            - "stac:item:faketenant1:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -386,8 +382,6 @@ clients:
         - name: stac:collection:faketenant2:*
           type: "stac-collection"
           ownerManagedAccess: false
-          uris:
-            - "stac:collection:faketenant2:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -396,8 +390,6 @@ clients:
         - name: stac:item:faketenant2:*
           type: "stac-item"
           ownerManagedAccess: false
-          uris:
-            - "stac:item:faketenant2:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -406,8 +398,6 @@ clients:
         - name: stac:collection:faketenant3:*
           type: "stac-collection"
           ownerManagedAccess: false
-          uris:
-            - "stac:collection:faketenant3:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -416,8 +406,6 @@ clients:
         - name: stac:item:faketenant3:*
           type: "stac-item"
           ownerManagedAccess: false
-          uris:
-            - "stac:item:faketenant3:*"
           scopes:
             - name: "create"
             - name: "update"
@@ -1066,11 +1054,6 @@ identityProviderMappers:
       syncMode: "IMPORT"
       claim: "profile.family_name"
       user.attribute: "lastName"
-
-authenticatorConfig:
-  - alias: cilogon
-    config:
-      defaultProvider: cilogon
 
 users:
   - username: service-account-airflow-webserver-fab
