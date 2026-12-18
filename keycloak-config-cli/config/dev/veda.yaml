@@ -1055,11 +1055,6 @@ identityProviderMappers:
       claim: "profile.family_name"
       user.attribute: "lastName"
 
-authenticatorConfig:
-  - alias: cilogon
-    config:
-      defaultProvider: cilogon
-
 users:
   - username: service-account-airflow-webserver-fab
     emailVerified: true
