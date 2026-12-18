@@ -97,6 +97,23 @@ public class MultiCcEmailSenderProvider implements EmailSenderProvider {
         }
     }
 
+    /**
+     * Required since Keycloak 26.8 (EmailSenderProvider#validate). Keycloak calls it when a realm's
+     * SMTP settings are saved or tested, so reject sender addresses that send() could not use.
+     */
+    @Override
+    public void validate(Map<String, String> config) throws EmailException {
+        try {
+            toInternetAddress(config.get("from"), null);
+            String replyTo = config.get("replyTo");
+            if (isNotBlank(replyTo)) {
+                toInternetAddress(replyTo, null);
+            }
+        } catch (UnsupportedEncodingException | AddressException e) {
+            throw new EmailException("Invalid email address in SMTP configuration", e);
+        }
+    }
+
     private Properties buildEmailProperties(Map<String, String> config) throws EmailException {
         Properties props = new Properties();
 
