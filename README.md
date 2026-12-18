@@ -150,8 +150,6 @@ clients:
         - name: resource:tenant1:*
           type: "custom-resource"
           ownerManagedAccess: false
-          uris:
-            - "resource:tenant1:*"
           scopes:
             - name: "read"
             - name: "write"
@@ -183,6 +181,7 @@ clients:
 - **`serviceAccountsEnabled: true`**: Required for resource server authentication
 - **Protocol Mappers**: Include group mappers for group-based policies
 - **`authorizationSettings`**: Defines resources (what is protected), scopes (actions like read/write), and policies (who can access what)
+- **Resource names, not URIs**: clients such as veda-backend request resources by name (`permission=resource:tenant1:*#read`), so the trailing `*` is just part of the name. Don't add `uris:` containing a `*` like `resource:tenant1:*`: Keycloak 26.7+ only accepts `*` in a URI as a trailing `/*` or `/*.ext`, and rejects the resource with HTTP 400.
 
 > [!TIP]
 > For a complete multitenant example, see the `uma-resource-server` configuration in [`keycloak-config-cli/config/dev/veda.yaml`](keycloak-config-cli/config/dev/veda.yaml).
@@ -204,8 +203,6 @@ resources:
   - name: example-resource:*
     type: "stac-collection"
     ownerManagedAccess: true  # Enable UMA - resource owners can manage access
-    uris:
-      - "stac:collection:public:*"
     scopes:
       - name: "read"
       - name: "create"
