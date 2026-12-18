@@ -162,8 +162,11 @@ clients:
     implicitFlowEnabled: false
     directAccessGrantsEnabled: false
     serviceAccountsEnabled: true
+    # kc-admin-api: since Keycloak 26.8.2 Admin REST API calls are rejected (401)
+    # unless the token carries the admin API audience from this scope.
     defaultClientScopes:
       - roles
+      - kc-admin-api
   # MAAP DPS STAC Browser - public SPA client
   - clientId: maap-stac-browser
     name: MAAP DPS STAC Browser
@@ -457,7 +460,8 @@ eventsListeners:
 
 components:
   org.keycloak.userprofile.UserProfileProvider:
-    - config:
+    - providerId: declarative-user-profile
+      config:
         kc.user.profile.config:
           - >
             {
