@@ -145,16 +145,18 @@ class KeycloakService(Construct):
                     "KC_DB_PASSWORD": ecs_db_secret("password"),
                     "KC_DB_URL_HOST": ecs_db_secret("host"),
                     "KC_DB_URL_PORT": ecs_db_secret("port"),
-                    # Admin credentials, depends on Keycloak version
+                    # Admin credentials, depends on Keycloak version: 26+ uses the
+                    # KC_BOOTSTRAP_ADMIN_* variables (KEYCLOAK_ADMIN* is deprecated).
+                    # Either way they only take effect when no admin user exists yet.
                     **(
                         {
-                            "KEYCLOAK_ADMIN": ecs_admin_secret("username"),
-                            "KEYCLOAK_ADMIN_PASSWORD": ecs_admin_secret("password"),
+                            "KC_BOOTSTRAP_ADMIN_USERNAME": ecs_admin_secret("username"),
+                            "KC_BOOTSTRAP_ADMIN_PASSWORD": ecs_admin_secret("password"),
                         }
                         if kc_major_version >= 26
                         else {
-                            "KC_BOOTSTRAP_ADMIN_USERNAME": ecs_admin_secret("username"),
-                            "KC_BOOTSTRAP_ADMIN_PASSWORD": ecs_admin_secret("password"),
+                            "KEYCLOAK_ADMIN": ecs_admin_secret("username"),
+                            "KEYCLOAK_ADMIN_PASSWORD": ecs_admin_secret("password"),
                         }
                     ),
                 },
