@@ -389,7 +389,7 @@ groups:
         - reader
         - writer
 
-  - name: Realm Admin #Needed for users that can't be added to NASA-IMPACT Github org
+  - name: Realm Admin #Needed for users that can't be added to team-odsi Github org
     clientRoles:
       realm-management:
         - realm-admin

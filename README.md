@@ -447,7 +447,7 @@ For this example, let's imagine we're attempting to insert the Client ID and Cli
    identityProviders:
    # GitHub with Org Check
    - alias: github-org-check # NOTE: this alias appears in the redirect_uri for the auth flow, update Github OAuth settings accordingly
-      displayName: GitHub [NASA-IMPACT]
+      displayName: GitHub [team-odsi]
       providerId: github-org
       enabled: true
       updateProfileFirstLoginMode: on
@@ -460,7 +460,7 @@ For this example, let's imagine we're attempting to insert the Client ID and Cli
          clientId: $(env:GH_CLIENT_ID)
          clientSecret: $(env:GH_CLIENT_SECRET)
          defaultScope: openid read:org user:email
-         organization: nasa-impact
+         organization: team-odsi
          caseSensitiveOriginalUsername: "false"
          syncMode: FORCE
    ```

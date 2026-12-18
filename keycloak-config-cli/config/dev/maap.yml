@@ -354,7 +354,7 @@ roles:
     # alongside their hub roles, so hub users keep the console.
     - name: console-user
       description: Access to the MAAP Console. Does not grant JupyterHub access.
-    # Example placeholder for org roles (see NASA-IMPACT/veda-jupyterhub#111).
+    # Example placeholder for org roles (see team-odsi/veda-jupyterhub#111).
     # Org roles express organizational identity.
     - name: org:jpl
       description: "Members of JPL team"
@@ -387,7 +387,7 @@ roles:
         description: Access to extra extra extra large instances (~121GB RAM)
       - name: GPU:T4
         description: Access to T4 GPU instances (1 T4 GPU)
-      # Tiered capability roles (see NASA-IMPACT/veda-jupyterhub#111).
+      # Tiered capability roles (see team-odsi/veda-jupyterhub#111).
       # These express "what a user can do on this hub" as a small composite
       # hierarchy.
       # JupyterHub can then gate login and access to resource profiles and
@@ -496,7 +496,7 @@ groups:
         - reader
         - writer
 
-  - name: Realm Admin #Needed for users that can't be added to NASA-IMPACT Github org
+  - name: Realm Admin #Needed for users that can't be added to team-odsi Github org
     clientRoles:
       realm-management:
         - realm-admin
