@@ -27,6 +27,9 @@ identityProviders:
       team: $(env:GH_ADMIN_TEAM)
       caseSensitiveOriginalUsername: "false"
       syncMode: FORCE
+      # Keycloak >= 26.8 refuses IdP mappers that grant admin roles (the "Auto admin" mapper below)
+      # unless the identity provider explicitly allows it.
+      allowAdminRoleMapping: "true"
 
 identityProviderMappers:
   # If a user logs in with the github-org-check provider, they will be assigned the "admin" role
