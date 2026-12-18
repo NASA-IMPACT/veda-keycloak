@@ -1,4 +1,4 @@
-FROM loopingz/smtp-relay:v2.2.5
+FROM loopingz/smtp-relay:v3.2.1
 
 COPY aws-smtp-relay-custom.jsonc configs/aws-smtp-relay-custom.jsonc
 
