@@ -23,6 +23,10 @@
         ]
       }
     },
+    // smtp-relay v3 binds to localhost by default, which makes it unreachable from the
+    // load balancer (health checks fail and the ECS service never stabilizes) so we need
+    // to expose it externally using bind
+    "bind": "0.0.0.0",
     "options": {
       "disableReverseLookup": false,
       "hideSTARTTLS": true,
