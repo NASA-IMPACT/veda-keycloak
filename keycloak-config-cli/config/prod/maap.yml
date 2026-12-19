@@ -420,7 +420,7 @@ identityProviders:
       pkceEnabled: "true"
       pkceMethod: "plain"
       defaultScope: "openid email profile"
-      clientAuthMethod: "client_secret_basic"
+      clientAuthMethod: "client_secret_post"
       syncMode: "IMPORT"
       clientId: $(env:EDL_CLIENT_ID)
       clientSecret: $(env:EDL_CLIENT_SECRET)
